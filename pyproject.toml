@@ -1,0 +1,11 @@
+[project]
+name = "mycfg-sh-scripts"
+version = "0.1.0"
+description = "Maintenance scripts for mycfg.sh"
+requires-python = ">=3.11"
+dependencies = [
+    "requests>=2.31.0",
+]
+
+[tool.uv]
+# This section can hold uv-specific config in the future

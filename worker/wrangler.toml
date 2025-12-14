@@ -1,0 +1,25 @@
+name = "mycfg"
+main = "build/worker/shim.mjs"
+compatibility_date = "2023-12-01"# Domain
+[[routes]]
+pattern = "mycfg.sh"
+custom_domain = true
+
+[build]
+command = "cargo install -q worker-build && worker-build --release"
+
+# For private demo, uncomment and replace with your IP
+[vars]
+ALLOWED_IPS = "104.28.210.50,104.28.242.53,104.28.193.24,2a09:bac5:a53a:32d::51:15,2a09:bac5:a53b:32d::51:15"
+
+
+[assets]
+binding = "ASSETS"
+directory = "../public"
+run_worker_first = true
+
+# KV Namespace
+[[kv_namespaces]]
+binding = "CONFIG_STORE"
+id = "b56e9eb10580487fbc7e9b225a755fae"
+

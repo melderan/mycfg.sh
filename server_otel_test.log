@@ -1,0 +1,70 @@
+
+> mycfg-sh@1.0.0 dev
+> cd worker && wrangler dev
+
+
+ ⛅️ wrangler 4.53.0
+───────────────────
+[custom build] Running: cargo install -q worker-build && worker-build --release
+[custom build] [INFO]: 🎯  Checking for the Wasm target...
+[custom build] 
+[custom build] [INFO]: 🌀  Compiling to Wasm...
+[custom build] 
+[custom build] warning: unused import: `Headers`
+[custom build]  --> src/lib.rs:1:62
+[custom build]   |
+[custom build] 1 | use worker::{event, Context, Env, Request, Response, Result, Headers, Method, Fetcher, console_log};
+[custom build]   |                                                              ^^^^^^^
+[custom build]   |
+[custom build]   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+[custom build] 
+[custom build] 
+[custom build] warning: `mycfg-worker` (lib) generated 1 warning (run `cargo fix --lib -p mycfg-worker` to apply 1 suggestion)
+[custom build]     Finished `release` profile [optimized] target(s) in 0.09s
+[custom build] 
+[custom build] [INFO]: Optimizing wasm binaries with `wasm-opt`...
+[custom build] 
+[custom build] [INFO]: ✨  Done in 3.72s
+[custom build] [INFO]: 📦   Your wasm pkg is ready to publish at /Users/melderan/vault/code/repos/melderan/mycfg.sh/worker/build.
+[custom build] 
+[custom build] 
+[custom build]   index.js  22.8kb
+[custom build] 
+[custom build] ⚡ Done in 7ms
+[custom build] 
+Your Worker has access to the following bindings:
+Binding                                               Resource          Mode
+env.CONFIG_KV (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)      KV Namespace      local
+env.ASSETS                                            Assets            local
+
+The file src changed, restarting build...
+[custom build] Running: cargo install -q worker-build && worker-build --release
+[custom build] [INFO]: 🎯  Checking for the Wasm target...
+[custom build] 
+[custom build] [INFO]: 🌀  Compiling to Wasm...
+[custom build] 
+[custom build] warning: unused import: `Headers`
+[custom build]  --> src/lib.rs:1:62
+[custom build]   |
+[custom build] 1 | use worker::{event, Context, Env, Request, Response, Result, Headers, Method, Fetcher, console_log};
+[custom build]   |                                                              ^^^^^^^
+[custom build]   |
+[custom build]   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+[custom build] 
+[custom build] 
+[custom build] warning: `mycfg-worker` (lib) generated 1 warning (run `cargo fix --lib -p mycfg-worker` to apply 1 suggestion)
+[custom build]     Finished `release` profile [optimized] target(s) in 0.09s
+[custom build] 
+[custom build] [INFO]: Optimizing wasm binaries with `wasm-opt`...
+[custom build] 
+[custom build] [INFO]: ✨  Done in 3.68s
+[custom build] [INFO]: 📦   Your wasm pkg is ready to publish at /Users/melderan/vault/code/repos/melderan/mycfg.sh/worker/build.
+[custom build] 
+[custom build] 
+[custom build]   index.js  22.8kb
+[custom build] 
+[custom build] ⚡ Done in 7ms
+[custom build] 
+⎔ Starting local server...
+[wrangler:info] Ready on http://localhost:8787
+[wrangler:info] POST /upload/otel 200 OK (49ms)

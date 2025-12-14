@@ -1,0 +1,6 @@
+/target
+/worker/target
+/worker/build
+/node_modules
+.DS_Store
+.env.token

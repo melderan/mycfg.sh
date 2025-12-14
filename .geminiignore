@@ -1,0 +1,10 @@
+target/
+node_modules/
+.git/
+.wrangler/
+worker/target/
+worker/build/
+**/*.log
+docs/transfer/
+.DS_Store
+.env.token

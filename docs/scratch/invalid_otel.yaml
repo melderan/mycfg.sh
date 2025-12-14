@@ -1,0 +1,12 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+
+# MISSING 'service' BLOCK IS FATAL
+processors:
+  batch:
+
+exporters:
+  logging:
+    loglevel: info

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>mycfg.sh</title>
+    <link rel="stylesheet" href="https://unpkg.com/terminal.css@0.7.2/dist/terminal.min.css" />
+    <style>
+        body { max-width: 800px; margin: 0 auto; padding: 20px; }
+        .error { color: #d9534f; }
+        .success { color: #5cb85c; }
+        .hidden { display: none; }
+        .terminal-card { margin-bottom: 2rem; }
+        pre { white-space: pre-wrap; word-wrap: break-word; }
+    </style>
+</head>
+<body class="terminal">
+    <div class="container">
+        <div class="terminal-nav">
+            <header class="terminal-logo">
+                <div class="logo terminal-prompt"><a href="#" class="no-style">mycfg.sh</a></div>
+            </header>
+        </div>
+        <p>Secure, ephemeral configuration dead drop.</p>
+
+        <div class="terminal-tabs">
+            <button id="btn-pickup" class="btn btn-default" onclick="showTab('pickup')">Pickup</button>
+            <button id="btn-drop" class="btn btn-default" onclick="showTab('drop')">Drop</button>
+        </div>
+        <br>
+
+        <!-- PICKUP SECTION -->
+        <div id="tab-pickup" class="terminal-card">
+            <header>Retrieve Config</header>
+            <form onsubmit="handlePickup(event)">
+                <fieldset>
+                    <div class="form-group">
+                        <label for="pickup-id">Config ID:</label>
+                        <input id="pickup-id" type="text" required placeholder="e.g. my-app-config">
+                    </div>
+                    <div class="form-group">
+                        <label for="pickup-auth">Auth Key:</label>
+                        <input id="pickup-auth" type="password" required placeholder="X-CFG-Auth Secret">
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-default btn-block" type="submit">Burn & Read</button>
+                    </div>
+                </fieldset>
+            </form>
+            <div id="pickup-result" class="hidden">
+                <hr>
+                <div id="pickup-status"></div>
+                <pre id="pickup-content"></pre>
+            </div>
+        </div>
+
+        <!-- DROP SECTION -->
+        <div id="tab-drop" class="terminal-card hidden">
+            <header>Store Config</header>
+            <form onsubmit="handleDrop(event)">
+                <fieldset>
+                     <div class="form-group">
+                        <label for="drop-type">Config Type:</label>
+                        <select id="drop-type">
+                            <option value="otel">OpenTelemetry (YAML)</option>
+                            <option value="env">Environment Variables (.env)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="drop-content">Content (Template supported):</label>
+                        <textarea id="drop-content" rows="10" required placeholder="receivers: [{{ endpoint }}]..."></textarea>
+                    </div>
+                    <div class="form-group">
+                         <div class="form-check">
+                            <input id="drop-burn" type="checkbox" checked> 
+                            <label for="drop-burn">Burn After Reading (Self-Destruct)</label>
+                         </div>
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-primary btn-block" type="submit">Initiate Upload</button>
+                    </div>
+                </fieldset>
+            </form>
+            <div id="drop-result" class="hidden">
+                <hr>
+                <p class="success">Securely Stored!</p>
+                <dl>
+                    <dt>Config ID:</dt><dd id="res-id"></dd>
+                    <dt>Auth Key:</dt><dd id="res-pass"></dd>
+                </dl>
+                <p>Retrieval Command:</p>
+                <pre id="curl-command"></pre>
+            </div>
+        </div>
+
+        <br>
+        <hr>
+        <details>
+            <summary><strong>Why does this exist?</strong></summary>
+            <p>
+                Because I've broken stuff with a bad config file, and I bet you have too.
+            </p>
+            <p>
+                Systems like <strong>Kafka Connect</strong> have validation endpoints that tell you <em>exactly</em> what's wrong before you break production. 
+                I wanted to bring that same safety—"Referential Integrity for Configs"—to everyone, for free.
+            </p>
+            <p>
+                This tool validates your config <em>before</em> it lands, ensuring we can all live long and prosper with valid deployments.
+            </p>
+        </details>
+    </div>
+
+    <script>
+        function showTab(tab) {
+            // Hide all tab contents
+            document.getElementById('tab-pickup').classList.add('hidden');
+            document.getElementById('tab-drop').classList.add('hidden');
+            
+            // Deactivate all tab buttons visually
+            document.getElementById('btn-pickup').classList.remove('btn-primary');
+            document.getElementById('btn-pickup').classList.add('btn-default');
+            document.getElementById('btn-drop').classList.remove('btn-primary');
+            document.getElementById('btn-drop').classList.add('btn-default');
+
+            // Show the selected tab content
+            document.getElementById('tab-' + tab).classList.remove('hidden');
+            // Activate the selected tab button visually
+            document.getElementById('btn-' + tab).classList.remove('btn-default');
+            document.getElementById('btn-' + tab).classList.add('btn-primary');
+        }
+
+        // Set default tab on load
+        document.addEventListener('DOMContentLoaded', () => {
+            showTab('drop');
+        });
+
+        async function handlePickup(e) {
+            e.preventDefault();
+            const id = document.getElementById('pickup-id').value;
+            const auth = document.getElementById('pickup-auth').value;
+            const statusDiv = document.getElementById('pickup-status');
+            const contentPre = document.getElementById('pickup-content');
+            const resultDiv = document.getElementById('pickup-result');
+
+            statusDiv.innerHTML = "Fetching...";
+            contentPre.innerText = "";
+            resultDiv.classList.remove('hidden');
+
+            try {
+                const res = await fetch('/' + id, {
+                    headers: { 'X-CFG-Auth': auth }
+                });
+
+                if (res.ok) {
+                    const text = await res.text();
+                    statusDiv.innerHTML = '<span class="success">Success! File burned.</span>';
+                    contentPre.innerText = text;
+                } else {
+                    statusDiv.innerHTML = '<span class="error">Error: ' + res.status + ' (Not Found or Auth Failed)</span>';
+                    if (res.status === 404) {
+                         contentPre.innerText = await res.text(); // Show the Spaceballs art
+                    }
+                }
+            } catch (err) {
+                statusDiv.innerHTML = '<span class="error">Network Error</span>';
+            }
+        }
+
+        async function handleDrop(e) {
+            e.preventDefault();
+            const content = document.getElementById('drop-content').value;
+            const burn = document.getElementById('drop-burn').checked;
+            const type = document.getElementById('drop-type').value; // Get the type
+            const resultDiv = document.getElementById('drop-result');
+            const curlPre = document.getElementById('curl-command');
+            
+            try {
+                // POST to /upload/:type
+                const res = await fetch('/upload/' + type, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ content: content, burn_read: burn })
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    resultDiv.classList.remove('hidden');
+                    document.getElementById('res-id').innerText = data.id;
+                    document.getElementById('res-pass').innerText = data.password;
+
+                    const host = window.location.origin;
+                    curlPre.innerText = `curl -H "X-CFG-Auth: ${data.password}" ${host}/${data.id}`;
+                } else {
+                    alert('Error storing config: ' + await res.text());
+                }
+            } catch (err) {
+                alert('Network error');
+            }
+        }
+    </script>
+</body>
+</html>
